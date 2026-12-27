@@ -2085,7 +2085,7 @@ onBeforeUnmount(() => {
       <div class="rec-window__meta">
         <span class="rec-window__rec"><span class="rec-dot" />REC {{ videoElapsedText }}</span>
         <span class="rec-window__hint">正在录像 · 仅供教师复核</span>
-        <span v-if="frameDark" class="rec-window__hint" style="color: #fbbf24">画面过暗，请检查摄像头</span>
+        <span v-if="frameDark" class="rec-window__hint" style="color: var(--yellow)">画面过暗，请检查摄像头</span>
       </div>
     </div>
 
@@ -2242,7 +2242,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   aspect-ratio: 4 / 3;
   border-radius: var(--r);
-  background: #0b1020;
+  background: var(--ink);
 }
 
 .cam-frame video {

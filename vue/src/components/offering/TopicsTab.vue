@@ -525,15 +525,15 @@ onMounted(async () => {
   color: var(--brand);
 }
 .tag--easy {
-  background: rgba(34, 197, 94, 0.12);
-  color: #15803d;
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 .tag--medium {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1d4ed8;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 .tag--hard {
-  background: rgba(249, 115, 22, 0.14);
-  color: #c2410c;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 </style>

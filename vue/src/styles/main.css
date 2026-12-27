@@ -107,6 +107,13 @@ code, kbd, pre {
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 兼容别名：新页面组件沿用的语义变量，统一映射到本设计系统 */
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --border: var(--line);
+  --text-dim: var(--text-3);
+  --warn-text: var(--warn);
+  --shadow-xs: none;
 }
 
 /* ---------- 主题：米白（默认）· 克莱因蓝 × 番茄红 ---------- */
@@ -1483,7 +1490,8 @@ code, kbd, pre {
   border-bottom: 1.5px solid var(--line);
 }
 
-.card__head h3 {
+.card__head h3,
+.card__title {
   font-size: 14.5px;
   font-weight: 700;
 }
@@ -1696,6 +1704,22 @@ code, kbd, pre {
 
 .tag + .tag {
   margin-left: 6px;
+}
+
+/* 题目难度：沿用三套主题的语义色，不在组件里写死色值 */
+.tag--easy {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.tag--medium {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.tag--hard {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .badge {

@@ -410,7 +410,7 @@ onMounted(() => {
             <EmptyState icon="upload" title="还没有上传" hint="上传后会自动触发异步解析与 AI 评审" />
           </div>
           <div v-else class="card" style="overflow: hidden">
-            <div v-for="sub in submissions" :key="sub.id" style="border-bottom: 1px solid rgba(0, 0, 0, 0.06)">
+            <div v-for="sub in submissions" :key="sub.id" style="border-bottom: 1px solid var(--line)">
               <div class="list-row">
                 <span class="pill" :class="sub.type === 'SOURCE' ? 'pill--brand' : 'pill--info'">
                   {{ sub.type === 'SOURCE' ? '源码' : '报告' }}

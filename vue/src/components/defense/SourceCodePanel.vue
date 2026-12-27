@@ -645,42 +645,42 @@ onBeforeUnmount(() => {
   color: #6b7280;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-keyword),
-:global([data-theme='dark']) .code__text :deep(.hljs-selector-tag),
-:global([data-theme='dark']) .code__text :deep(.hljs-literal),
-:global([data-theme='dark']) .code__text :deep(.hljs-doctag) {
+:global([data-theme='navy']) .code__text :deep(.hljs-keyword),
+:global([data-theme='navy']) .code__text :deep(.hljs-selector-tag),
+:global([data-theme='navy']) .code__text :deep(.hljs-literal),
+:global([data-theme='navy']) .code__text :deep(.hljs-doctag) {
   color: #c4b5fd;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-string),
-:global([data-theme='dark']) .code__text :deep(.hljs-regexp),
-:global([data-theme='dark']) .code__text :deep(.hljs-addition) {
+:global([data-theme='navy']) .code__text :deep(.hljs-string),
+:global([data-theme='navy']) .code__text :deep(.hljs-regexp),
+:global([data-theme='navy']) .code__text :deep(.hljs-addition) {
   color: #86efac;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-number),
-:global([data-theme='dark']) .code__text :deep(.hljs-symbol),
-:global([data-theme='dark']) .code__text :deep(.hljs-bullet) {
+:global([data-theme='navy']) .code__text :deep(.hljs-number),
+:global([data-theme='navy']) .code__text :deep(.hljs-symbol),
+:global([data-theme='navy']) .code__text :deep(.hljs-bullet) {
   color: #fcd34d;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-title),
-:global([data-theme='dark']) .code__text :deep(.hljs-section),
-:global([data-theme='dark']) .code__text :deep(.hljs-name),
-:global([data-theme='dark']) .code__text :deep(.hljs-selector-id) {
+:global([data-theme='navy']) .code__text :deep(.hljs-title),
+:global([data-theme='navy']) .code__text :deep(.hljs-section),
+:global([data-theme='navy']) .code__text :deep(.hljs-name),
+:global([data-theme='navy']) .code__text :deep(.hljs-selector-id) {
   color: #93c5fd;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-attr),
-:global([data-theme='dark']) .code__text :deep(.hljs-attribute),
-:global([data-theme='dark']) .code__text :deep(.hljs-variable),
-:global([data-theme='dark']) .code__text :deep(.hljs-template-variable) {
+:global([data-theme='navy']) .code__text :deep(.hljs-attr),
+:global([data-theme='navy']) .code__text :deep(.hljs-attribute),
+:global([data-theme='navy']) .code__text :deep(.hljs-variable),
+:global([data-theme='navy']) .code__text :deep(.hljs-template-variable) {
   color: #67e8f9;
 }
 
-:global([data-theme='dark']) .code__text :deep(.hljs-type),
-:global([data-theme='dark']) .code__text :deep(.hljs-built_in),
-:global([data-theme='dark']) .code__text :deep(.hljs-class) {
+:global([data-theme='navy']) .code__text :deep(.hljs-type),
+:global([data-theme='navy']) .code__text :deep(.hljs-built_in),
+:global([data-theme='navy']) .code__text :deep(.hljs-class) {
   color: #f9a8d4;
 }
 

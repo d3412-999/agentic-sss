@@ -510,6 +510,6 @@ defineExpose({ uploading, cancelAll })
   background: var(--surface);
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(16, 24, 40, 0.28);
+  box-shadow: var(--shadow-lg);
 }
 </style>

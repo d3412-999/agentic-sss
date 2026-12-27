@@ -223,7 +223,7 @@ onMounted(async () => {
       >
         <div class="card__body" style="display: flex; flex-direction: column; height: 100%">
           <div class="row" style="align-items: flex-start">
-            <span class="tag">{{ t.difficultyLabel || '未分级' }}</span>
+            <span class="tag" :class="{ 'tag--easy': t.difficulty === 'EASY', 'tag--medium': t.difficulty === 'MEDIUM', 'tag--hard': t.difficulty === 'HARD' }">{{ t.difficultyLabel || '未分级' }}</span>
             <span v-if="t.selectedByMe" class="pill pill--ok" style="margin-left: auto">已选</span>
             <span v-else class="pill" style="margin-left: auto">已选 {{ t.selectedCount }} 人</span>
           </div>
@@ -275,7 +275,6 @@ onMounted(async () => {
         padding: 12px 26px;
         background: var(--surface);
         border-top: 1px solid var(--line);
-        box-shadow: 0 -8px 24px rgba(16, 24, 40, 0.08);
       "
     >
       <div class="row" style="max-width: 1320px; margin: 0 auto">
