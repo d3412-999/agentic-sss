@@ -77,7 +77,7 @@ onMounted(load)
 
     <div v-else class="grid grid--2">
       <article v-for="o in filtered" :key="o.offeringId" class="card" style="overflow: hidden">
-        <div style="height: 4px; background: linear-gradient(90deg, var(--brand), var(--accent))" />
+        <div class="stripe" />
         <div class="card__body">
           <div class="row" style="align-items: flex-start">
             <div style="min-width: 0">

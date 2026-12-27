@@ -435,10 +435,10 @@ onMounted(() => {
                 </select>
                 <StatusPill :status="sub.status" />
                 <div class="row" style="gap: 2px">
-                  <button class="btn btn--icon btn--sm" title="重新评审" @click="reanalyze(sub)">
+                  <button class="btn btn--icon btn--sm" title="重新评审" data-tip="重新评审" aria-label="重新评审" @click="reanalyze(sub)">
                     <Icon name="refresh" :size="14" />
                   </button>
-                  <button class="btn btn--icon btn--sm" title="删除该版本" @click="removeSubmission(sub)">
+                  <button class="btn btn--icon btn--sm" title="删除该版本" data-tip="删除该版本" aria-label="删除该版本" @click="removeSubmission(sub)">
                     <Icon name="trash" :size="14" />
                   </button>
                 </div>
@@ -454,10 +454,10 @@ onMounted(() => {
                     <button class="btn btn--icon btn--sm" title="预览" @click="openPreview(sub, file)">
                       <Icon name="eye" :size="13" />
                     </button>
-                    <button class="btn btn--icon btn--sm" title="下载" @click="downloadFile(sub, file)">
+                    <button class="btn btn--icon btn--sm" title="下载" data-tip="下载" aria-label="下载" @click="downloadFile(sub, file)">
                       <Icon name="download" :size="13" />
                     </button>
-                    <button class="btn btn--icon btn--sm" title="删除该文件" @click="removeFile(sub, file)">
+                    <button class="btn btn--icon btn--sm" title="删除该文件" data-tip="删除该文件" aria-label="删除该文件" @click="removeFile(sub, file)">
                       <Icon name="trash" :size="13" />
                     </button>
                   </div>

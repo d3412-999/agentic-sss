@@ -223,7 +223,21 @@ sss:
     # 生产部署通过 SSS_CORS_ALLOWED_ORIGINS 显式放行前端域名（逗号分隔）。
     allowed-origins: ${SSS_CORS_ALLOWED_ORIGINS:http://localhost:[*],http://127.0.0.1:[*]}
 
+  # 数据保留期：防止审计、任务结果、通知与上传文件无限堆积
+  retention:
+    enabled: ${RETENTION_ENABLED:true}
+    audit-days: ${RETENTION_AUDIT_DAYS:180}
+    task-days: ${RETENTION_TASK_DAYS:180}
+    notification-days: ${RETENTION_NOTIFICATION_DAYS:180}
+    file-days: ${RETENTION_FILE_DAYS:180}
+    archive-days: ${RETENTION_ARCHIVE_DAYS:365}
+    min-file-age-days: ${RETENTION_MIN_FILE_AGE_DAYS:7}
+    archive-dir: ${RETENTION_ARCHIVE_DIR:./logs/archive/retention}
+
 logging:
   level:
     root: INFO
     org.spring_web.spring_boot_service: INFO
+  # 落盘日志路径；滚动与总量上限见 logback-spring.xml
+  file:
+    name: ${LOG_FILE:logs/sss-backend.log}

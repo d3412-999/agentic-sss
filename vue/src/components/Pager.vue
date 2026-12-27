@@ -33,8 +33,8 @@ const items = computed(() => {
   <div class="row small dim" style="padding: 12px 16px; border-top: 1px solid var(--line)">
     <span class="num">{{ from }}–{{ to }} / {{ total }}</span>
     <span class="spacer" />
-    <button class="btn btn--ghost btn--sm" :disabled="!canPrev" @click="go(page - 1)">
-      <Icon name="chevron-left" :size="14" />
+    <button class="btn btn--ghost btn--sm" :disabled="!canPrev" data-tip="上一页" @click="go(page - 1)">
+      <Icon name="chevron-left" :size="14" />上一页
     </button>
     <template v-for="(n, i) in items" :key="n">
       <span v-if="i > 0 && n - items[i - 1] > 1" class="dim" style="padding: 0 2px">…</span>
@@ -47,8 +47,8 @@ const items = computed(() => {
         {{ n }}
       </button>
     </template>
-    <button class="btn btn--ghost btn--sm" :disabled="!canNext" @click="go(page + 1)">
-      <Icon name="chevron-right" :size="14" />
+    <button class="btn btn--ghost btn--sm" :disabled="!canNext" data-tip="下一页" @click="go(page + 1)">
+      下一页<Icon name="chevron-right" :size="14" />
     </button>
   </div>
 </template>

@@ -174,6 +174,8 @@ onMounted(load)
       <SubNav v-model="section" :groups="sectionGroups" />
 
       <div class="page-split__main">
+        <Transition name="tab" mode="out-in">
+          <div :key="section">
         <OverviewTab v-if="section === 'overview'" :data="dashboard" :offering="offering" :loading="loading" />
         <TopicsTab
           v-else-if="section === 'topics'"
@@ -187,6 +189,8 @@ onMounted(load)
         <DefenseTab v-else-if="section === 'defense'" :offering-id="offeringId" />
         <ExcellentWorksTab v-else-if="section === 'excellent'" :offering-id="offeringId" />
         <SettingsTab v-else-if="section === 'settings' && offering" :offering="offering" @saved="load" />
+          </div>
+        </Transition>
       </div>
     </div>
 

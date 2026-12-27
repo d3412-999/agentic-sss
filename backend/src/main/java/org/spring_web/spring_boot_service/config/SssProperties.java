@@ -38,6 +38,7 @@ public class SssProperties {
     private Student student = new Student();
     private Upload upload = new Upload();
     private Defense defense = new Defense();
+    private Retention retention = new Retention();
 
     /** Python AI 服务（FastAPI）连接参数。 */
     @Data
@@ -394,5 +395,28 @@ public class SssProperties {
         private int maxFilesPerRequest = 5;
         private long maxTotalBytes = 50L * 1024 * 1024;
         private int maxPerTopic = 20;
+    }
+
+    /**
+     * 数据保留期：超过天数的审计日志 / 任务结果 / 通知 / 文件会被归档或清理，
+     * 保证数据库与磁盘占用有上限。默认值按「一个学期的项目周期」设定。
+     */
+    @Data
+    public static class Retention {
+        private boolean enabled = true;
+        /** 审计日志保留天数，超期归档为 gzip 后从库里删除 */
+        private int auditDays = 180;
+        /** AI 异步任务结果保留天数，超期归档 */
+        private int taskDays = 180;
+        /** 站内通知保留天数，超期直接清理 */
+        private int notificationDays = 180;
+        /** 无人引用的上传文件保留天数，超期删除文件与记录 */
+        private int fileDays = 180;
+        /** 归档文件本身再保留多少天，超期删除 */
+        private int archiveDays = 365;
+        /** 孤儿文件至少存活多少天再删，避免误删正在上传的文件 */
+        private int minFileAgeDays = 7;
+        /** 归档目录（相对工作目录） */
+        private String archiveDir = "./logs/archive/retention";
     }
 }

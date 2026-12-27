@@ -2,9 +2,10 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
+import GeoParticles from '../components/GeoParticles.vue'
 import { api } from '../api/endpoints'
 import { saveLogin, setMe } from '../stores/session'
-import { theme, toggleTheme } from '../stores/theme'
+import { theme, themeName, toggleTheme } from '../stores/theme'
 import { toast } from '../stores/toast'
 
 const router = useRouter()
@@ -20,9 +21,9 @@ const backend = ref('checking')
 const health = ref(null)
 
 const ROLES = [
-  { key: 'STUDENT', label: '学生', hint: '选题 · 提交 · 查看成绩' },
-  { key: 'TEACHER', label: '教师', hint: '开课 · 出题 · 评分发布' },
-  { key: 'ADMIN', label: '管理员', hint: '教师账号 · 权限管理' },
+  { key: 'STUDENT', label: '学生', hint: '选题 · 提交 · 查成绩', tone: 'blue' },
+  { key: 'TEACHER', label: '教师', hint: '开课 · 出题 · 评分', tone: 'teal' },
+  { key: 'ADMIN', label: '管理员', hint: '教师账号 · 权限管理', tone: 'yellow' },
 ]
 
 const DEMO = [
@@ -37,10 +38,10 @@ const demoList = computed(() => DEMO.filter((d) => d.role === role.value))
 const activeRole = computed(() => ROLES.find((r) => r.key === role.value))
 
 const FEATURES = [
-  { icon: 'target', title: '并发安全的选题', desc: '原子 SQL 预占名额 + 唯一索引兜底，不会超选' },
-  { icon: 'wand', title: 'AI 源码与报告评审', desc: '异步任务队列，评审结果直接参与算分' },
-  { icon: 'chart', title: '可解释的成绩构成', desc: '答辩 / 源码 / 报告三维加权，调整留痕可审计' },
-  { icon: 'shield', title: 'JWT + 幂等写操作', desc: '令牌版本号即时失效，关键写接口防重复提交' },
+  { icon: 'target', title: '并发安全的选题', desc: '原子预占名额 + 唯一索引兜底，不会超选', tone: 'blue' },
+  { icon: 'wand', title: 'AI 源码与报告评审', desc: '异步任务队列，结果直接参与算分', tone: 'yellow' },
+  { icon: 'chart', title: '可解释的成绩构成', desc: '答辩 / 源码 / 报告三维加权，留痕可审计', tone: 'teal' },
+  { icon: 'shield', title: 'JWT + 幂等写操作', desc: '令牌可即时失效，关键写接口防重复提交', tone: 'red' },
 ]
 
 onMounted(async () => {
@@ -97,14 +98,41 @@ async function submit() {
 <template>
   <div class="auth">
     <aside class="auth__aside">
-      <div class="row">
-        <span class="brand-mark">S</span>
+      <div class="auth__art">
+        <svg viewBox="0 0 560 560" fill="none" aria-hidden="true">
+            <path d="M88.5 440.7A250 250 0 0 1 365.5 45.1" stroke="#d93822" stroke-width="20" stroke-linecap="round" />
+            <path d="M261.3 493.2A214 214 0 0 1 104.7 157.3" stroke="#f0eee9" stroke-width="20" stroke-linecap="round" />
+            <path d="M455.3 310.9A178 178 0 0 1 143.6 394.4" stroke="#002fa7" stroke-width="20" stroke-linecap="round" />
+            <path d="M140.2 255.3A142 142 0 0 1 388.8 188.7" stroke="#1f7a6b" stroke-width="20" stroke-linecap="round" />
+            <path d="M333.0 188.2A106 106 0 0 1 333.0 371.8" stroke="#f7c948" stroke-width="20" stroke-linecap="round" />
+            <path d="M211.1 292.2A70 70 0 0 1 303.9 214.2" stroke="#d93822" stroke-width="20" stroke-linecap="round" />
+            <circle cx="280" cy="280" r="32" stroke="#f0eee9" stroke-width="14" />
+            <circle cx="280" cy="280" r="9" fill="#f7c948" />
+          </svg>
+      </div>
+
+      <div class="auth__top">
+        <span class="brand-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#d93822" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M20.5 12a8.5 8.5 0 0 1-8.5 8.5" stroke="#f7c948" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M12 20.5A8.5 8.5 0 0 1 3.5 12" stroke="#1f7a6b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M3.5 12A8.5 8.5 0 0 1 12 3.5" stroke="#002fa7" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="2.6" fill="#10182b" />
+          </svg>
+        </span>
         <div class="sidebar__brand-text">
-          <strong style="color: #fff">智能答辩与评分</strong>
-          <span style="color: #6b7794">agentic-sss</span>
+          <strong>智能答辩与评分</strong>
+          <span>agentic-sss</span>
         </div>
-        <button class="btn btn--icon" style="margin-left: auto; color: #97a3c4" title="切换主题" @click="toggleTheme">
-          <Icon :name="theme.mode === 'dark' ? 'sun' : 'moon'" :size="17" />
+        <button
+          class="btn btn--ghost btn--sm"
+          style="margin-left: auto"
+          data-tip="切换主题"
+          @click="toggleTheme"
+        >
+          <Icon :name="theme.mode === 'navy' ? 'moon' : theme.mode === 'amber' ? 'spark' : 'sun'" :size="15" />
+          <span>{{ themeName() }}</span>
         </button>
       </div>
 
@@ -119,8 +147,8 @@ async function submit() {
       </p>
 
       <div class="auth__features">
-        <div v-for="f in FEATURES" :key="f.title" class="auth__feature">
-          <span class="auth__feature-icon"><Icon :name="f.icon" :size="15" /></span>
+        <div v-for="f in FEATURES" :key="f.title" class="auth__feature" :class="`tone-${f.tone}`">
+          <span class="auth__feature-icon"><Icon :name="f.icon" :size="16" /></span>
           <div>
             <strong>{{ f.title }}</strong>
             <span>{{ f.desc }}</span>
@@ -134,11 +162,26 @@ async function submit() {
     </aside>
 
     <section class="auth__panel">
+      <GeoParticles full :count="12" />
+
       <div class="auth-box">
         <h2>登录</h2>
-        <p class="auth-box__sub">{{ activeRole.hint }}</p>
+        <p class="auth-box__sub">先选身份，再填账号 —— {{ activeRole.hint }}</p>
 
-        <div class="auth-status" :class="backend === 'up' ? 'auth-status--ok' : backend === 'down' ? 'auth-status--bad' : ''">
+        <div class="role-tabs">
+          <button
+            v-for="r in ROLES"
+            :key="r.key"
+            type="button"
+            :class="[`tone-${r.tone}`, { 'is-active': role === r.key }]"
+            @click="role = r.key"
+          >
+            {{ r.label }}
+            <span>{{ r.hint }}</span>
+          </button>
+        </div>
+
+        <div class="auth-status" :class="backend === 'up' ? 'auth-status--ok' : backend === 'down' ? 'auth-status--bad' : ''" style="margin: 0 0 16px">
           <span v-if="backend === 'up'" class="dot-live" />
           <span v-else-if="backend === 'down'" class="pill__dot" />
           <span v-else class="spinner" />
@@ -147,18 +190,6 @@ async function submit() {
             后端未连通。请先启动 Spring Boot（默认 8081），并确认 vue/.env 的 VITE_API_TARGET 指向正确端口。
           </span>
           <span v-else>正在探测后端…</span>
-        </div>
-
-        <div class="role-tabs">
-          <button
-            v-for="r in ROLES"
-            :key="r.key"
-            type="button"
-            :class="{ 'is-active': role === r.key }"
-            @click="role = r.key"
-          >
-            {{ r.label }}
-          </button>
         </div>
 
         <form class="auth-form" @submit.prevent="submit">
@@ -183,13 +214,14 @@ async function submit() {
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 placeholder="演示账号统一密码 123456"
-                style="padding-right: 42px"
+                style="padding-right: 44px"
               />
               <button
                 type="button"
                 class="btn btn--icon"
-                style="position: absolute; right: 2px; top: 1px; height: 34px"
-                :title="showPassword ? '隐藏密码' : '显示密码'"
+                style="position: absolute; right: 3px; top: 1px"
+                :data-tip="showPassword ? '隐藏密码' : '显示密码'"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
                 @click="showPassword = !showPassword"
               >
                 <Icon name="eye" :size="16" />
@@ -202,9 +234,10 @@ async function submit() {
             <span>{{ error }}</span>
           </div>
 
-          <button class="btn btn--primary btn--block" type="submit" :disabled="loading" style="height: 40px">
+          <button class="btn btn--primary btn--block" type="submit" :disabled="loading" style="height: 42px">
             <span v-if="loading" class="spinner" />
             {{ loading ? '正在登录…' : `以${activeRole.label}身份登录` }}
+            <Icon v-if="!loading" name="arrow-right" :size="15" />
           </button>
         </form>
 
@@ -222,7 +255,7 @@ async function submit() {
           </div>
         </div>
 
-        <p class="small dim" style="margin-top: 22px">
+        <p class="small dim" style="margin-top: 20px">
           登录即表示你了解：演示数据与默认口令仅用于本地开发环境。
         </p>
       </div>

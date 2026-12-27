@@ -15,7 +15,7 @@ const iconOf = { ok: 'check', error: 'x', info: 'flag' }
         <strong>{{ t.title }}</strong>
         <p v-if="t.message">{{ t.message }}</p>
       </div>
-      <button class="btn btn--icon btn--sm" style="width: 22px; height: 22px" @click="dismiss(t.id)">
+      <button class="btn btn--icon btn--sm" style="width: 22px; height: 22px" data-tip="关闭提示" aria-label="关闭提示" @click="dismiss(t.id)">
         <Icon name="x" :size="13" />
       </button>
     </div>

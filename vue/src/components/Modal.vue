@@ -30,7 +30,7 @@ onBeforeUnmount(() => {
         <slot name="head">
           <h3>{{ title }}</h3>
         </slot>
-        <button v-if="closable" class="btn btn--icon" style="margin-left: auto" @click="emit('close')">
+        <button v-if="closable" class="btn btn--icon" style="margin-left: auto" data-tip="关闭" aria-label="关闭" @click="emit('close')">
           <Icon name="x" :size="16" />
         </button>
       </div>

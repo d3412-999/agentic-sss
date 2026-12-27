@@ -29,7 +29,7 @@ onBeforeUnmount(() => {
         <slot name="head">
           <h3 style="font-size: 15px; font-weight: 650">{{ title }}</h3>
         </slot>
-        <button class="btn btn--icon" style="margin-left: auto" @click="emit('close')">
+        <button class="btn btn--icon" style="margin-left: auto" data-tip="关闭" aria-label="关闭" @click="emit('close')">
           <Icon name="x" :size="16" />
         </button>
       </header>

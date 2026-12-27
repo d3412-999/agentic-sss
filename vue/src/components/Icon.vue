@@ -4,7 +4,7 @@ import { computed } from 'vue'
 const props = defineProps({
   name: { type: String, required: true },
   size: { type: [Number, String], default: 18 },
-  stroke: { type: [Number, String], default: 1.8 },
+  stroke: { type: [Number, String], default: 2 },
 })
 
 // 24x24 stroke icons; keeps the bundle free of icon libraries.

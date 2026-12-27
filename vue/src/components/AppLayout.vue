@@ -1,7 +1,9 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from './Icon.vue'
+import GeoParticles from './GeoParticles.vue'
+import BrandArcs from './BrandArcs.vue'
 import CommandPalette from './CommandPalette.vue'
 import ToastHost from './ToastHost.vue'
 import ConfirmHost from './ConfirmHost.vue'
@@ -20,7 +22,10 @@ const navOpen = ref(false)
 const paletteOpen = ref(false)
 const userMenu = ref(false)
 const unread = ref(0)
+const navRef = ref(null)
+const marker = reactive({ y: 0, h: 44, on: false })
 let timer = null
+let removeGuard = null
 
 const role = computed(() => currentRole.value)
 // 管理员平台只有「教师账号」一个模块，通知 / 任务 / 设置等入口一律隐藏
@@ -40,6 +45,10 @@ const defaultHome = computed(() => {
 
 const navGroups = computed(() => navGroupsForRole(role.value))
 const activeGroup = computed(() => activeGroupFor(role.value, route.path))
+/* 每个集块一个色块：红 / 黄 / 青 / 蓝 依次轮换，和页面里的几何标记同一套语言 */
+const TONES = ['blue', 'yellow', 'teal', 'red']
+const groupTone = (index) => TONES[index % TONES.length]
+const flatNav = computed(() => navGroups.value.flatMap((g) => g.children))
 
 /**
  * 一级栏只做展示层偏好：折叠状态与集块展开状态都存 localStorage，
@@ -68,6 +77,7 @@ function toggleCollapse() {
   } catch {
     // 隐私模式下写不进去，不影响本次会话
   }
+  updateMarker()
 }
 
 /** 默认展开；只有用户显式收起过的集块才会被判为关闭。 */
@@ -85,12 +95,40 @@ function toggleGroup(group) {
   } catch {
     // 同上
   }
+  updateMarker()
 }
 
 function isActive(to) {
   if (to === '/') return route.path === '/'
   return route.path === to || route.path.startsWith(`${to}/`)
 }
+
+/* 目录指示条：云白色块跟着当前条目滑动 */
+async function updateMarker() {
+  await nextTick()
+  const el = navRef.value?.querySelector('.nav-item.is-active')
+  if (!el || collapsed.value) {
+    marker.on = false
+    return
+  }
+  marker.y = el.offsetTop
+  marker.h = el.offsetHeight
+  marker.on = true
+}
+
+/* 前进 / 后退决定入场方向 */
+const prevPath = ref('/')
+function isActiveFor(to, path) {
+  if (to === '/') return path === '/'
+  return path === to || path.startsWith(`${to}/`)
+}
+function navIndex(path) {
+  const i = flatNav.value.findIndex((it) => isActiveFor(it.to, path))
+  return i < 0 ? flatNav.value.length : i
+}
+const transitionName = computed(() =>
+  navIndex(route.path) >= navIndex(prevPath.value) ? 'route-forward' : 'route-back',
+)
 
 async function loadUnread() {
   if (!session.accessToken || isAdmin.value) {
@@ -142,13 +180,21 @@ function onDocClick(e) {
 watch(() => route.path, () => {
   navOpen.value = false
   userMenu.value = false
+  updateMarker()
 })
+
+watch([navGroups, closedGroups, collapsed], updateMarker, { deep: true })
 
 onMounted(async () => {
   readPrefs()
   window.addEventListener('keydown', onGlobalKey)
+  window.addEventListener('resize', updateMarker)
   document.addEventListener('click', onDocClick)
+  removeGuard = router.beforeEach((to, from) => {
+    prevPath.value = from.path
+  })
   await bootstrapSession()
+  updateMarker()
   if (isAdmin.value) {
     unread.value = 0
   } else {
@@ -160,7 +206,9 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalKey)
+  window.removeEventListener('resize', updateMarker)
   document.removeEventListener('click', onDocClick)
+  removeGuard?.()
   if (timer) clearInterval(timer)
 })
 
@@ -171,96 +219,159 @@ defineExpose({ refreshUnread: loadUnread })
   <div class="shell" :class="{ 'is-nav-open': navOpen, 'is-collapsed': collapsed, 'is-immersive': immersive }">
     <aside class="sidebar">
       <RouterLink :to="defaultHome" class="sidebar__brand" title="智能答辩与评分系统">
-        <span class="brand-mark">S</span>
+        <span class="brand-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#d93822" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M20.5 12a8.5 8.5 0 0 1-8.5 8.5" stroke="#f7c948" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M12 20.5A8.5 8.5 0 0 1 3.5 12" stroke="#1f7a6b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M3.5 12A8.5 8.5 0 0 1 12 3.5" stroke="#002fa7" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="2.6" fill="#10182b" />
+          </svg>
+        </span>
         <span class="sidebar__brand-text">
           <strong>智能答辩与评分</strong>
           <span>agentic-sss</span>
         </span>
       </RouterLink>
 
-      <nav v-for="group in navGroups" :key="group.group" class="nav-group" :class="{ 'is-open': isGroupOpen(group) }">
-        <div class="nav-group__row">
-          <RouterLink
-            :to="group.children[0].to"
-            class="nav-group__head"
-            :class="{ 'is-in-path': activeGroup && activeGroup.group === group.group }"
-            :title="group.group"
-          >
-            <Icon :name="group.icon" :size="18" />
-            <span class="nav-group__head-label">{{ group.group }}</span>
-          </RouterLink>
-          <button
-            type="button"
-            class="nav-group__toggle"
-            :title="isGroupOpen(group) ? '收起' : '展开'"
-            :aria-expanded="isGroupOpen(group)"
-            @click="toggleGroup(group)"
-          >
-            <Icon name="chevron-right" :size="13" />
-          </button>
-        </div>
+      <div ref="navRef" class="nav">
+        <span
+          class="nav-marker"
+          :class="{ 'is-on': marker.on }"
+          :style="{
+            transform: `translateY(${marker.y}px)`,
+            height: marker.h + 'px',
+            '--marker-tone': activeGroup ? `var(--${groupTone(navGroups.indexOf(activeGroup))})` : 'var(--yellow)',
+          }"
+          aria-hidden="true"
+        />
+        <nav
+          v-for="(group, gi) in navGroups"
+          :key="group.group"
+          class="nav-group"
+          :class="{ 'is-open': isGroupOpen(group) }"
+        >
+          <div class="nav-group__row">
+            <RouterLink
+              :to="group.children[0].to"
+              class="nav-group__head"
+              :class="{ 'is-in-path': activeGroup && activeGroup.group === group.group }"
+              :title="group.group"
+            >
+              <span class="nav-item__tile" :class="`tone-${groupTone(gi)}`"><Icon :name="group.icon" :size="16" /></span>
+              <span class="nav-group__head-label">{{ group.group }}</span>
+            </RouterLink>
+            <button
+              type="button"
+              class="nav-group__toggle"
+              :title="isGroupOpen(group) ? '收起' : '展开'"
+              :aria-expanded="isGroupOpen(group)"
+              @click="toggleGroup(group)"
+            >
+              <Icon name="chevron-right" :size="13" />
+            </button>
+          </div>
 
-        <div v-show="isGroupOpen(group)" class="nav-group__items">
-          <RouterLink
-            v-for="item in group.children"
-            :key="item.to"
-            :to="item.to"
-            class="nav-item"
-            :class="{ 'is-active': isActive(item.to) }"
-            :title="item.label"
-          >
-            <span>{{ item.label }}</span>
-            <span v-if="item.badge === 'unread' && unread" class="nav-item__badge">{{ unread > 9 ? '9+' : unread }}</span>
-            <span v-else-if="item.badge === 'tasks' && activeCount" class="nav-item__badge">{{ activeCount }}</span>
-          </RouterLink>
-        </div>
-      </nav>
+          <div v-show="isGroupOpen(group)" class="nav-group__items">
+            <RouterLink
+              v-for="item in group.children"
+              :key="item.to"
+              :to="item.to"
+              class="nav-item"
+              :class="[`tone-${groupTone(gi)}`, { 'is-active': isActive(item.to) }]"
+              :title="item.label"
+            >
+              <span>{{ item.label }}</span>
+              <span v-if="item.badge === 'unread' && unread" class="nav-item__badge">{{ unread > 99 ? '99+' : unread }}</span>
+              <span v-else-if="item.badge === 'tasks' && activeCount" class="nav-item__badge">{{ activeCount }}</span>
+            </RouterLink>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar__fill" aria-hidden="true">
+        <BrandArcs class="sidebar__arcs" :size="520" />
+      </div>
 
       <div class="sidebar__footer">
-        <a v-if="!isAdmin" class="sidebar__footer-text" href="/swagger-ui.html" target="_blank" rel="noopener">API 文档</a>
-        <span v-else class="sidebar__footer-text">v1</span>
+        <a v-if="!isAdmin" class="sidebar__footer-text" href="/swagger-ui.html" target="_blank" rel="noopener">Swagger API 文档 ↗</a>
+        <span v-else class="sidebar__footer-text">agentic-sss · v1</span>
         <button
           type="button"
-          class="nav-group__toggle"
+          class="nav-group__toggle sidebar__collapse"
           :title="collapsed ? '展开侧栏' : '收起侧栏'"
           :aria-expanded="!collapsed"
           @click="toggleCollapse"
         >
           <Icon :name="collapsed ? 'chevron-right' : 'chevron-left'" :size="13" />
         </button>
+        <div class="sidebar__hint">
+          按 <kbd>Ctrl</kbd> <kbd>K</kbd> 可随时搜索页面或操作
+        </div>
       </div>
     </aside>
 
+    <div v-if="navOpen" class="nav-backdrop" @click="navOpen = false" />
+
     <div class="main">
+      <GeoParticles :count="18" arcs />
+
+      <!-- 每次切换目录，四色带掠过一遍 -->
+      <div :key="route.fullPath" class="ribbon" aria-hidden="true"><i /><i /><i /><i /></div>
+
       <header class="topbar">
-        <button class="btn btn--icon topbar__burger" @click="navOpen = !navOpen">
+        <button
+          class="btn btn--icon topbar__burger"
+          data-tip="打开目录"
+          aria-label="打开目录"
+          @click="navOpen = !navOpen"
+        >
           <Icon name="menu" :size="18" />
         </button>
 
-        <div class="topbar__crumbs" style="min-width: 0">
-          <strong style="color: var(--text); font-weight: 620">{{ roleText }}端</strong>
-          <Icon name="chevron-right" :size="12" />
-          <span class="truncate">{{ title }}</span>
+        <div style="min-width: 0">
+          <div class="topbar__title">{{ title }}</div>
+          <div class="topbar__crumbs">
+            <span>{{ roleText }}工作台</span>
+            <Icon name="chevron-right" :size="12" />
+            <span class="truncate">{{ title }}</span>
+          </div>
         </div>
 
         <div class="topbar__actions">
-          <button class="btn btn--ghost btn--sm" @click="paletteOpen = true">
-            <Icon name="search" :size="14" />
-            <span class="topbar__search-text dim" style="font-size: 12.5px">搜索</span>
-            <span class="kbd topbar__search-text">Ctrl K</span>
+          <button
+            class="btn btn--ghost btn--sm"
+            data-tip="搜索页面或操作"
+            @click="paletteOpen = true"
+          >
+            <Icon name="search" :size="15" />
+            <span class="topbar__label">搜索</span>
+            <span class="kbd topbar__label">Ctrl K</span>
           </button>
 
-          <button class="btn btn--icon" :title="`切换到${themeName(nextThemeMode(theme.mode))}主题`" @click="toggleTheme">
-            <Icon :name="theme.mode === 'dark' ? 'sun' : 'moon'" :size="17" />
+          <button
+            class="btn btn--ghost btn--sm"
+            :data-tip="`切换到${themeName(nextThemeMode(theme.mode))}主题`"
+            @click="toggleTheme"
+          >
+            <Icon :name="theme.mode === 'navy' ? 'moon' : theme.mode === 'amber' ? 'spark' : 'sun'" :size="15" />
+            <span class="topbar__label">主题 · {{ themeName() }}</span>
           </button>
 
-          <RouterLink v-if="!isAdmin" to="/notifications" class="btn btn--icon" style="position: relative" title="站内通知">
-            <Icon name="bell" :size="17" />
-            <span v-if="unread" class="badge" style="position: absolute; top: 2px; right: 0">{{ unread > 9 ? '9+' : unread }}</span>
+          <RouterLink
+            v-if="!isAdmin"
+            to="/notifications"
+            class="btn btn--ghost btn--sm"
+            style="position: relative"
+            data-tip="站内通知"
+          >
+            <Icon name="bell" :size="15" />
+            <span class="topbar__label">通知</span>
+            <span v-if="unread" class="badge" style="position: absolute; top: -4px; right: -2px">{{ unread > 9 ? '9+' : unread }}</span>
           </RouterLink>
 
           <div class="menu-wrap">
-            <button class="user-chip" @click="userMenu = !userMenu">
+            <button class="user-chip" data-tip="账号菜单" @click="userMenu = !userMenu">
               <span class="avatar">{{ initial }}</span>
               <span class="user-chip__meta">
                 <strong>{{ displayName }}</strong>
@@ -269,8 +380,8 @@ defineExpose({ refreshUnread: loadUnread })
               <Icon name="chevron-down" :size="13" />
             </button>
             <div v-if="userMenu" class="menu">
-              <div style="padding: 8px 10px 10px">
-                <div style="font-weight: 600">{{ displayName }}</div>
+              <div style="padding: 8px 11px 10px">
+                <div style="font-weight: 700">{{ displayName }}</div>
                 <div class="small dim mono">{{ user.username || user.email || '—' }} · {{ roleText }}</div>
               </div>
               <div class="menu__sep" />
@@ -295,7 +406,10 @@ defineExpose({ refreshUnread: loadUnread })
 
       <main class="content">
         <RouterView v-slot="{ Component }">
-          <component :is="Component" @refresh-unread="loadUnread" />
+          <Transition v-if="!immersive" :name="transitionName" mode="out-in">
+            <component :is="Component" :key="route.path" @refresh-unread="loadUnread" />
+          </Transition>
+          <component v-else :is="Component" :key="route.path" @refresh-unread="loadUnread" />
         </RouterView>
       </main>
     </div>
@@ -306,7 +420,3 @@ defineExpose({ refreshUnread: loadUnread })
     <ForcePasswordChange />
   </div>
 </template>
-
-<style scoped>
-/* 移动端顶栏细节由 styles/main.css 的媒体查询统一处理 */
-</style>

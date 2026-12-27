@@ -29,7 +29,7 @@ const actions = computed(() => {
       id: 'theme',
       label: `切换到${themeName(nextThemeMode(theme.mode))}主题`,
       hint: '外观',
-      icon: nextThemeMode(theme.mode) === 'dark' ? 'moon' : 'sun',
+      icon: nextThemeMode(theme.mode) === 'navy' ? 'moon' : nextThemeMode(theme.mode) === 'amber' ? 'spark' : 'sun',
       run: toggleTheme,
     },
     {

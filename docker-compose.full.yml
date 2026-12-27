@@ -25,8 +25,17 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
+      # binlog 保留 7 天、单文件最大 256MB，避免 mysql-data 卷无限膨胀
+      - --binlog-expire-logs-seconds=604800
+      - --max-binlog-size=268435456
     volumes:
       - mysql-data:/var/lib/mysql
+    # 容器日志封顶 30MB：docker 默认 json-file 是不轮转的
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "${DB_USER:-sss}", "-p${DB_PASSWORD:-sss123456}"]
       interval: 10s
@@ -37,9 +46,23 @@ services:
     image: redis:7.2
     container_name: sss-full-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-123456}"]
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-123456}
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - allkeys-lru
     volumes:
       - redis-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-123456}", "ping"]
       interval: 10s

@@ -94,11 +94,13 @@ onMounted(resumeTracking)
           </details>
         </div>
         <div class="row" style="gap: 2px">
-          <button class="btn btn--icon btn--sm" title="刷新" @click="doRefresh(t)"><Icon name="refresh" :size="14" /></button>
+          <button class="btn btn--icon btn--sm" title="刷新" data-tip="刷新状态" aria-label="刷新状态" @click="doRefresh(t)"><Icon name="refresh" :size="14" /></button>
           <button
             v-if="['PENDING', 'RUNNING'].includes(t.status)"
             class="btn btn--icon btn--sm"
             title="取消"
+            data-tip="取消任务"
+            aria-label="取消任务"
             @click="doCancel(t)"
           >
             <Icon name="x" :size="14" />

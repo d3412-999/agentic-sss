@@ -36,6 +36,7 @@ Spring Boot 3 后端（59 个 REST 接口、22 张表、JWT 鉴权）+ Vue 3 工
 - [快速开始](#快速开始)
 - [配置](#配置)
 - [本地状态持久化](#本地状态持久化)
+- [磁盘与日志](#磁盘与日志)
 - [API](#api)
 - [用 IDEA 运行](#用-idea-运行)
 - [开发约定](#开发约定)
@@ -431,6 +432,35 @@ cd vue && npm test        # node --test，30 个用例，零额外依赖
 ### 前端只读限制
 
 源码面板禁止右键菜单、`Ctrl/Cmd+C`、`Ctrl/Cmd+S`、`Ctrl/Cmd+U`、`F12`、`Ctrl+Shift+I/J/C`，代码区 `user-select: none`，无复制/导出/下载按钮；`highlight.js` 按语言**懒加载**（每个语言一个独立 chunk），答辩首屏不加载高亮器。
+
+## 磁盘与日志
+
+所有会持续增长的东西都有上限，不会把磁盘写满：
+
+| 位置 | 上限 | 配置位置 |
+|---|---|---|
+| 容器日志（MySQL / Redis） | 单文件 10MB × 3 个 | `docker-compose.yml` `logging.options` |
+| 后端日志文件 | 单文件 50MB、保留 7 天、总量 200MB | `backend/src/main/resources/logback-spring.xml` |
+| MySQL binlog | 单文件 256MB、保留 7 天 | `docker-compose.yml` `command` |
+| Redis 内存 | 512MB，`allkeys-lru` | `docker-compose.yml` `command` |
+| 审计日志 / AI 任务结果 | 保留 180 天，超期归档后删库 | `sss.retention.*` |
+| 站内通知 | 保留 180 天 | `sss.retention.notification-days` |
+| 上传文件 | 无人引用的保留 180 天后删除 | `sss.retention.file-days` |
+| 归档文件本身 | 再保留 365 天 | `sss.retention.archive-days` |
+
+保留期清理由 `RetentionJob` 每天 03:17（Asia/Shanghai）执行，日志里会有一条汇总：
+
+```
+保留期清理完成：审计归档 12 条、任务归档 3 条、通知清理 0 条、文件清理 1 个、归档文件清理 0 个
+```
+
+几个容易踩的点：
+
+- **归档不是直接删**：`audit_log` 与 `async_task` 超期后先写成 gzip JSONL（`backend/logs/archive/retention/`）再从库里物理删除，留痕不丢；带 `@TableLogic` 的表用 Mapper 删只会把 `deleted` 置 1，行还占着空间，所以清理统一走 JdbcTemplate 物理删除。
+- **文件保护名单**：仍被有效提交版本（含多文件清单 `submission_version_file`）、题目附件、头像、答辩录音与录像引用的文件一律不删；只回收无人引用且超过保留期的文件，以及盘上已丢失的悬空记录。
+- **上传目录是相对路径**：`sss.storage.local-dir` 默认 `./data/objects`，相对**进程工作目录**。从 `backend/` 启动落在 `backend/data/objects`，从仓库根启动落在根下的 `data/objects`，两个目录互相看不见。建议用 `STORAGE_DIR` 指向同一个绝对路径。
+- **别把控制台重定向成固定文件**：`> logs/app.log` 这种写法没有上限，等于把问题换个地方重现；需要落盘请交给 logback 的滚动策略。
+- 关闭保留期清理：`RETENTION_ENABLED=false`。Docker 构建缓存与镜像是另一笔账，`docker builder prune` 可回收。
 
 ## API
 
