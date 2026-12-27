@@ -106,13 +106,17 @@ function isActive(to) {
 /* 目录指示条：云白色块跟着当前条目滑动 */
 async function updateMarker() {
   await nextTick()
-  const el = navRef.value?.querySelector('.nav-item.is-active')
-  if (!el || collapsed.value) {
+  const nav = navRef.value
+  const el = nav?.querySelector('.nav-item.is-active')
+  if (!nav || !el || collapsed.value) {
     marker.on = false
     return
   }
-  marker.y = el.offsetTop
-  marker.h = el.offsetHeight
+  // 用 getBoundingClientRect 的精确坐标，避免 offsetTop/offsetHeight 取整造成 0.x px 偏移
+  const navRect = nav.getBoundingClientRect()
+  const rect = el.getBoundingClientRect()
+  marker.y = rect.top - navRect.top
+  marker.h = rect.height
   marker.on = true
 }
 

@@ -418,6 +418,8 @@ code, kbd, pre {
 
 /* 集块行：左边图标 / 名称是入口，右边箭头单独控制展开 */
 .nav-group__row {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -494,28 +496,30 @@ code, kbd, pre {
   right: 0;
   top: 0;
   height: 52px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--cream);
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.3s var(--ease-out), height 0.3s var(--ease-out), opacity 0.2s var(--ease);
+  transition: transform 0.32s var(--ease-out), height 0.32s var(--ease-out), opacity 0.2s var(--ease);
+  will-change: transform;
 }
 
 .nav-marker.is-on {
   opacity: 1;
 }
 
+/* 左侧色条收进滑块内部，避开 14px 圆角，保证和白色块始终对齐 */
 .nav-marker::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: 5px;
   top: 50%;
   width: 4px;
-  height: 56%;
+  height: 46%;
   transform: translateY(-50%);
-  border-radius: 0 4px 4px 0;
+  border-radius: 999px;
   background: var(--marker-tone, var(--yellow));
-  transition: background 0.3s var(--ease);
+  transition: background 0.32s var(--ease-out);
 }
 
 .nav-item {
@@ -531,7 +535,8 @@ code, kbd, pre {
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 0.18s var(--ease);
+  /* 与滑块滑动同步，切换时文字颜色不抢跑 */
+  transition: color 0.32s var(--ease-out);
 }
 
 .nav-item:hover {
